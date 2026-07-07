@@ -1,0 +1,641 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MNQ Risk"><title>MNQ Risk System</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#020617;--s:#0f172a;--s2:#1e293b;--t:#f1f5f9;--m:#64748b;--d:#334155;--teal:#00d4aa;--amb:#f59e0b;--ind:#6366f1;--red:#ef4444;--grn:#10b981;--pink:#ec4899}
+body{background:var(--bg);color:var(--t);font-family:'Courier New',monospace;font-size:13px;min-height:100vh}
+h1{font-size:20px;font-weight:700}
+.ey{font-size:10px;color:var(--m);text-transform:uppercase;letter-spacing:2px;margin-bottom:2px}
+
+/* Tabs */
+.tabs{display:flex;border-bottom:1px solid var(--s2);background:var(--bg);position:sticky;top:0;z-index:50}
+.tab{flex:1;padding:12px;text-align:center;font-size:12px;font-weight:700;cursor:pointer;color:var(--m);border-bottom:2px solid transparent;background:none;border-top:none;border-left:none;border-right:none;font-family:inherit}
+.tab.active{color:var(--teal);border-bottom-color:var(--teal)}
+.page{display:none;padding:12px}
+.page.active{display:block}
+
+/* Header */
+.hdr{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px}
+.hr{text-align:right}
+.tpnl{font-size:22px;font-weight:700}
+.rbtn{background:none;border:none;color:var(--m);font-family:inherit;font-size:11px;cursor:pointer;margin-top:4px;display:block}
+
+/* Priority bar */
+.pbar{background:var(--s);border:1px solid var(--s2);border-radius:10px;padding:10px 14px;display:flex;align-items:center;gap:8px;margin-bottom:14px;overflow-x:auto;white-space:nowrap}
+
+/* Cards */
+.cards{display:grid;grid-template-columns:1fr;gap:12px;margin-bottom:14px}
+@media(min-width:700px){.cards{grid-template-columns:repeat(3,1fr)}}
+.card{background:var(--s);border:1px solid;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.ch{display:flex;justify-content:space-between;align-items:flex-start}
+.fn{font-size:16px;font-weight:700}
+.fs{font-size:12px;color:var(--m);margin-left:6px}
+.bdgs{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.bb{font-size:18px;font-weight:700}
+.ps{font-size:11px;text-align:right;margin-top:2px}
+.bdg{font-size:10px;padding:2px 7px;border-radius:4px;border:1px solid;font-weight:600}
+.be{background:rgba(245,158,11,.15);color:var(--amb);border-color:rgba(245,158,11,.4)}
+.bfu{background:rgba(16,185,129,.15);color:var(--grn);border-color:rgba(16,185,129,.4)}
+.bc{background:rgba(239,68,68,.15);color:var(--red);border-color:rgba(239,68,68,.4)}
+.bel{background:rgba(249,115,22,.15);color:#f97316;border-color:rgba(249,115,22,.4)}
+.bn{background:var(--s2);color:var(--m);border-color:var(--d)}
+.bco{background:rgba(99,102,241,.15);color:var(--ind);border-color:rgba(99,102,241,.4)}
+.bmo{background:rgba(0,212,170,.15);color:var(--teal);border-color:rgba(0,212,170,.4)}
+.bag{background:rgba(239,68,68,.15);color:var(--red);border-color:rgba(239,68,68,.4)}
+
+/* Meters */
+.mtrs{display:flex;flex-direction:column;gap:8px}
+.mr{display:flex;flex-direction:column;gap:3px}
+.ml{display:flex;justify-content:space-between;font-size:10px;color:var(--m)}
+.mt{height:5px;background:var(--s2);border-radius:99px;overflow:hidden}
+.mf{height:100%;border-radius:99px;transition:width .4s ease}
+
+/* Strategy box */
+.sb{background:var(--s2);border:1px solid var(--d);border-radius:10px;padding:10px 12px}
+.sh{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.sl{font-size:9px;color:var(--m);text-transform:uppercase;letter-spacing:1px}
+.sn{font-size:14px;font-weight:700}
+.snot{font-size:10px;color:var(--m);margin-top:3px}
+.sse{font-size:10px;color:var(--d);margin-top:2px}
+
+/* Limits */
+.lims{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.lb{background:var(--s2);border:1px solid var(--d);border-radius:8px;padding:8px;text-align:center}
+.ll{font-size:9px;color:var(--m);margin-bottom:2px}
+.lv{font-size:18px;font-weight:700}
+.lsub{font-size:10px;color:var(--d);margin-top:1px}
+
+/* Buttons */
+.tbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn{padding:12px;border-radius:10px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;border:1px solid;width:100%}
+.btn:active{opacity:.7}
+.bw{background:rgba(16,185,129,.15);color:var(--grn);border-color:rgba(16,185,129,.4)}
+.bl{background:rgba(239,68,68,.15);color:var(--red);border-color:rgba(239,68,68,.4)}
+.bu{background:rgba(100,116,139,.15);color:var(--m);border-color:var(--d);font-size:11px}
+.done{text-align:center;font-size:11px;color:var(--red);border:1px solid rgba(239,68,68,.3);border-radius:8px;padding:10px;background:rgba(239,68,68,.05)}
+.susp{text-align:center;font-size:11px;color:var(--m);border:1px solid var(--d);border-radius:8px;padding:10px;cursor:pointer}
+.atrbox{display:flex;justify-content:space-between;align-items:center;background:var(--s2);border:1px solid var(--d);border-radius:8px;padding:8px 12px}
+
+/* Bottom panels */
+.panels{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:700px){.panels{grid-template-columns:1fr 1fr}}
+.panel{background:var(--s);border:1px solid var(--s2);border-radius:14px;padding:16px}
+.pt{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:2px;margin-bottom:12px}
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.stb{background:var(--s2);border:1px solid transparent;border-radius:8px;padding:10px;text-align:left;cursor:pointer;font-family:inherit;color:var(--t)}
+.stb.active{border-color:currentColor}
+.stn{font-size:13px;font-weight:700}
+.stm{display:flex;gap:6px;align-items:center;margin-top:4px;flex-wrap:wrap}
+.sd{background:var(--s2);border:1px solid var(--d);border-radius:8px;padding:12px}
+.sdn{font-weight:700;margin-bottom:4px}
+.sdno{font-size:11px;color:var(--m);margin-bottom:4px}
+.sdse{font-size:10px;color:var(--d)}
+.rl{display:flex;flex-direction:column;gap:10px}
+.rr{display:flex;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--s2)}
+.rr:last-child{border-bottom:none;padding-bottom:0}
+.rt{font-size:11px;font-weight:700;min-width:110px}
+.rtx{font-size:10px;color:var(--m);line-height:1.5}
+
+/* Modal */
+.mo{position:fixed;inset:0;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;z-index:200;padding:16px;overflow-y:auto}
+.md{background:var(--s);border:1px solid var(--d);border-radius:14px;padding:20px;width:100%;max-width:400px}
+.md h2{font-size:15px;font-weight:700;margin-bottom:16px}
+.fi{margin-bottom:12px}
+.fi label{display:block;font-size:10px;color:var(--m);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
+.fi input,.fi select,.fi textarea{width:100%;background:var(--s2);border:1px solid var(--d);border-radius:8px;padding:10px 12px;color:var(--t);font-family:inherit;font-size:13px}
+.fi textarea{height:70px;resize:none}
+.fi select option{background:var(--s2)}
+.fi input:focus,.fi select:focus,.fi textarea:focus{outline:none;border-color:var(--teal)}
+.mbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.msave{background:rgba(0,212,170,.15);color:var(--teal);border:1px solid rgba(0,212,170,.4);border-radius:8px;padding:10px;font-family:inherit;font-weight:700;cursor:pointer}
+.mcan{background:var(--s2);color:var(--m);border:1px solid var(--d);border-radius:8px;padding:10px;font-family:inherit;cursor:pointer}
+.el{color:var(--d);font-size:10px;text-decoration:underline;cursor:pointer;margin-left:8px}
+.ftr{text-align:center;font-size:10px;color:var(--d);margin-top:16px;padding-bottom:24px}
+
+/* Screenshot upload */
+.upbox{border:2px dashed var(--d);border-radius:8px;padding:16px;text-align:center;cursor:pointer;margin-top:6px}
+.upbox:active{border-color:var(--teal)}
+.upbox img{max-width:100%;border-radius:6px;margin-top:8px}
+.upbox-label{font-size:11px;color:var(--m)}
+
+/* Journal */
+.jfilters{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.jfbtn{background:var(--s2);border:1px solid var(--d);border-radius:8px;padding:6px 12px;font-family:inherit;font-size:11px;color:var(--m);cursor:pointer}
+.jfbtn.active{background:rgba(0,212,170,.15);color:var(--teal);border-color:rgba(0,212,170,.4)}
+.jentry{background:var(--s);border:1px solid var(--s2);border-radius:12px;padding:14px;margin-bottom:10px}
+.jeh{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
+.jedate{font-size:10px;color:var(--m)}
+.jepnl{font-size:16px;font-weight:700}
+.jemeta{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.jenotes{font-size:11px;color:var(--m);margin-bottom:8px;line-height:1.5}
+.jescreenshot{width:100%;border-radius:8px;cursor:pointer}
+.jdelete{background:none;border:none;color:var(--d);font-size:10px;cursor:pointer;font-family:inherit;margin-top:4px}
+.jempty{text-align:center;color:var(--m);padding:40px;font-size:12px}
+.passed-banner{background:rgba(16,185,129,.15);border:1px solid rgba(16,185,129,.4);border-radius:10px;padding:10px 14px;text-align:center;color:var(--grn);font-weight:700;font-size:13px}
+</style></head><body>
+
+<div class="tabs">
+  <button class="tab active" onclick="showPage('dashboard')">Dashboard</button>
+  <button class="tab" onclick="showPage('journal')">Journal</button>
+  <button class="tab" onclick="showPage('rules')">Rules</button>
+</div>
+
+<div id="dashboard" class="page active"></div>
+<div id="journal" class="page"></div>
+<div id="rules" class="page"></div>
+
+<!-- Trade log modal -->
+<div id="tmod" class="mo" style="display:none" onclick="if(event.target===this)closeTrade()">
+  <div class="md">
+    <h2 id="tmod-title">Log Trade</h2>
+    <div class="fi"><label>Strategy Used</label>
+      <select id="tj-strat">
+        <option value="JJ Simon FVT">JJ Simon FVT</option>
+        <option value="15-Min ORB">15-Min ORB</option>
+        <option value="Candle Range Theory">Candle Range Theory</option>
+        <option value="ICT PO3">ICT PO3</option>
+      </select>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <div class="fi"><label>Entry Time</label><input id="tj-entry" type="time"></div>
+      <div class="fi"><label>Exit Time</label><input id="tj-exit" type="time"></div>
+    </div>
+    <div class="fi"><label>Notes (optional)</label><textarea id="tj-notes" placeholder="Setup, entry reason, what you saw..."></textarea></div>
+    <div class="fi"><label>Screenshot (optional)</label>
+      <div class="upbox" onclick="document.getElementById('tj-file').click()">
+        <div class="upbox-label">Tap to upload from Photos</div>
+        <img id="tj-preview" style="display:none;max-width:100%;border-radius:6px;margin-top:8px">
+      </div>
+      <input id="tj-file" type="file" accept="image/*" style="display:none" onchange="previewImg(this)">
+    </div>
+    <div class="mbtns">
+      <button class="mcan" onclick="closeTrade()">Cancel</button>
+      <button class="msave" onclick="confirmTrade()">Save Trade</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit modal -->
+<div id="emod" class="mo" style="display:none" onclick="if(event.target===this)closeEdit()">
+  <div class="md">
+    <h2 id="emod-title">Update Account</h2>
+    <div class="fi"><label>Firm Name</label><input id="ea-firm" type="text" placeholder="e.g. Tradeify"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <div class="fi"><label>Account Size ($)</label><input id="ea-size" type="number" inputmode="decimal"></div>
+      <div class="fi"><label>Current Balance ($)</label><input id="eb" type="number" inputmode="decimal"></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <div class="fi"><label>Drawdown Floor ($)</label><input id="ef" type="number" inputmode="decimal"></div>
+      <div class="fi"><label>Max Daily Loss ($)</label><input id="ed" type="number" inputmode="decimal"></div>
+    </div>
+    <div class="fi"><label>Pass Target Balance ($)</label><input id="et" type="number" inputmode="decimal"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+      <div class="fi"><label>Contracts</label><input id="ea-ct" type="number" inputmode="decimal" min="1"></div>
+      <div class="fi"><label>TP Low ATR (pts)</label><input id="ea-tpl" type="number" inputmode="decimal"></div>
+      <div class="fi"><label>SL Low ATR (pts)</label><input id="ea-sll" type="number" inputmode="decimal"></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <div class="fi"><label>TP High ATR (pts)</label><input id="ea-tph" type="number" inputmode="decimal"></div>
+      <div class="fi"><label>SL High ATR (pts)</label><input id="ea-slh" type="number" inputmode="decimal"></div>
+    </div>
+    <div class="fi"><label>Card Color</label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">
+        <div id="color-picker" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+      </div>
+    </div>
+    <div class="mbtns">
+      <button class="mcan" id="emod-delete" onclick="deleteAccount()" style="color:var(--red);border-color:rgba(239,68,68,.4)">Remove Account</button>
+      <button class="msave" onclick="saveEdit()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add account modal -->
+<div id="amod" class="mo" style="display:none" onclick="if(event.target===this)closeAdd()">
+  <div class="md">
+    <h2>Add Account</h2>
+    <div class="fi"><label>Firm Name</label><input id="na-firm" type="text" placeholder="e.g. Tradeify"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <div class="fi"><label>Account Size ($)</label><input id="na-size" type="number" inputmode="decimal" placeholder="50000"></div>
+      <div class="fi"><label>Starting Balance ($)</label><input id="na-bal" type="number" inputmode="decimal" placeholder="50000"></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <div class="fi"><label>Drawdown Floor ($)</label><input id="na-floor" type="number" inputmode="decimal" placeholder="48000"></div>
+      <div class="fi"><label>Max Daily Loss ($)</label><input id="na-mdl" type="number" inputmode="decimal" placeholder="1000"></div>
+    </div>
+    <div class="fi"><label>Pass Target Balance ($)</label><input id="na-pt" type="number" inputmode="decimal" placeholder="53000"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+      <div class="fi"><label>Contracts</label><input id="na-ct" type="number" inputmode="decimal" min="1" placeholder="4"></div>
+      <div class="fi"><label>TP Low ATR (pts)</label><input id="na-tpl" type="number" inputmode="decimal" placeholder="37.5"></div>
+      <div class="fi"><label>SL Low ATR (pts)</label><input id="na-sll" type="number" inputmode="decimal" placeholder="25"></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <div class="fi"><label>TP High ATR (pts)</label><input id="na-tph" type="number" inputmode="decimal" placeholder="75"></div>
+      <div class="fi"><label>SL High ATR (pts)</label><input id="na-slh" type="number" inputmode="decimal" placeholder="50"></div>
+    </div>
+    <div class="fi"><label>Card Color</label>
+      <div id="add-color-picker" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px"></div>
+    </div>
+    <div class="mbtns">
+      <button class="mcan" onclick="closeAdd()">Cancel</button>
+      <button class="msave" onclick="saveAdd()">Add Account</button>
+    </div>
+  </div>
+</div>
+
+<!-- Screenshot lightbox -->
+<div id="lbox" class="mo" style="display:none" onclick="document.getElementById('lbox').style.display='none'">
+  <img id="lbox-img" style="max-width:100%;max-height:90vh;border-radius:10px">
+</div>
+
+<script>
+const P=2;
+const DA=[];
+
+const ST=[
+  {id:"jj",name:"JJ Simon FVT",full:"JJ Simon Fair Value Theory",risk:"moderate",wr:55,rr:1.5,sess:["8:30-10:00 AM CST","1:00-2:00 PM CST"],notes:"Two-phase: continuation then mean reversion. ATR-tiered SL."},
+  {id:"po3",name:"ICT PO3",full:"Power of Three (AMD)",risk:"aggressive",wr:50,rr:2.0,sess:["9AM-1PM CST","1PM-5PM CST"],notes:"Funded accounts only. CISD entry on 1-min after 15-min FVG rejection."},
+  {id:"orb",name:"15-Min ORB",full:"Opening Range Breakout",risk:"conservative",wr:60,rr:1.2,sess:["8:30-8:45 AM CST only"],notes:"One opportunity per day. First 15-min candle breakout. Do not force."},
+  {id:"crt",name:"Candle Range",full:"Candle Range Theory",risk:"conservative",wr:58,rr:1.3,sess:["Any session"],notes:"Pattern-based fallback. Best for down days and capital preservation."}
+];
+const RU=[
+  ["Priority","Trade accounts in order: smallest drawdown buffer first. Finish one account before moving to the next."],
+  ["8:30-8:45 CST","ORB window. One setup, one trade. If no clean setup, skip it and stay in JJ Simon mode."],
+  ["8:30-10:00 CST","JJ Simon FVT morning session. Two-phase continuation then mean reversion."],
+  ["1:00-2:00 CST","JJ Simon FVT afternoon session."],
+  ["ATR by 11AM","ATR is confirmed by 11AM CST. Set the ATR toggle before afternoon trades."],
+  ["Down on Day","Candle Range Theory only. One loss and done on that account."],
+  ["Up on Day","JJ Simon once up 2x a low-ATR win. After that only 1 loss allowed."],
+  ["Critical Risk","Buffer under 0.5% - ORB only, 1 win/1 loss max. If ORB window has passed, sit it out."],
+  ["Elevated Risk","Buffer under 2% - ORB or CRT only, max 2 wins 1 loss."],
+  ["PO3","Funded accounts only. Unlocks automatically when balance passes the target."],
+  ["Daily Loss Cap","Hit the daily limit on any account - stop it immediately, move to next."]
+];
+
+function ls(){
+  try{const s=localStorage.getItem('mnqv4_custom');if(s)return JSON.parse(s);}catch(e){}
+  return{accounts:[],pnl:{},logs:{},susp:{},atr:{},journal:[],last:new Date().toDateString()};
+}
+let state=ls();
+if(!state.atr)state.atr={};
+if(!state.journal)state.journal=[];
+if(state.last!==new Date().toDateString()){state.pnl={};state.logs={};state.susp={};state.atr={};state.last=new Date().toDateString();}
+function ss(){try{localStorage.setItem('mnqv4_custom',JSON.stringify(state));}catch(e){alert('Storage full - consider clearing old journal entries');}}
+
+// Pages
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+  if(id==='journal')renderJournal();
+  if(id==='rules')renderRules();
+}
+
+// Logic
+function isFunded(a){return a.balance>=a.rules.pt;}
+function buf(a){return a.balance-a.rules.floor;}
+function rl(a){const p=buf(a)/a.balance;if(p<0.005)return'critical';if(p<0.02)return'elevated';return'normal';}
+function tv(a,m){return{w:a.tp[m]*P*a.contracts,l:-(a.sl[m]*P*a.contracts)};}
+function strat(a,pnl){
+  const r=rl(a);
+  if(isFunded(a))return ST.find(s=>s.id==='po3');
+  if(r==='critical')return ST.find(s=>s.id==='orb');
+  const ol=a.sl.low*P*a.contracts;if(pnl<-ol)return ST.find(s=>s.id==='crt');
+  const ow=a.tp.low*P*a.contracts;if(pnl<ow*2)return ST.find(s=>s.id==='orb');
+  return ST.find(s=>s.id==='jj');
+}
+function lims(a,pnl){
+  if(isFunded(a))return{w:4,l:2};
+  const r=rl(a);if(r==='critical')return{w:1,l:1};if(r==='elevated')return{w:2,l:1};
+  const tw=a.tp.low*P*a.contracts*2;if(pnl>tw)return{w:3,l:1};return{w:3,l:2};
+}
+function sorted(){return[...state.accounts].sort((a,b)=>{if(isFunded(a)&&!isFunded(b))return 1;if(!isFunded(a)&&isFunded(b))return -1;return buf(a)-buf(b);});}
+
+// Helpers
+function fmt(n){return'$'+Math.abs(n).toLocaleString('en-US',{maximumFractionDigits:0});}
+function fmts(n){return(n>=0?'+':'-')+fmt(n);}
+function mc(p,ac){if(p>85)return'#ef4444';if(p>65)return'#f59e0b';return ac;}
+function meter(v,mx,ac,lbl,sub){
+  const p=Math.min(Math.max((v/mx)*100,0),100);const c=mc(p,ac);
+  return'<div class="mr"><div class="ml"><span>'+lbl+'</span><span>'+sub+'</span></div><div class="mt"><div class="mf" style="width:'+p+'%;background:'+c+'"></div></div></div>';
+}
+function rb(r){if(r==='critical')return'<span class="bdg bc">CRITICAL</span>';if(r==='elevated')return'<span class="bdg bel">ELEVATED</span>';return'<span class="bdg bn">NORMAL</span>';}
+function srb(r){const m={'conservative':'bco','moderate':'bmo','aggressive':'bag'};return'<span class="bdg '+m[r]+'">'+r.toUpperCase()+'</span>';}
+
+// Trade modal
+let pendingTrade={id:null,result:null};
+let imgData=null;
+function openTrade(id,result){
+  pendingTrade={id,result};imgData=null;
+  const a=state.accounts.find(x=>x.id===id);
+  const{w,l}=tv(a,state.atr[id]||'low');
+  const amt=result==='win'?w:Math.abs(l);
+  document.getElementById('tmod-title').textContent=(result==='win'?'+ Win ':'- Loss ')+fmt(amt)+' — '+a.firm+' '+fmt(a.size);
+  document.getElementById('tj-notes').value='';
+  document.getElementById('tj-preview').style.display='none';
+  document.getElementById('tj-file').value='';
+  document.getElementById('tj-entry').value='';
+  document.getElementById('tj-exit').value='';
+  document.getElementById('tmod').style.display='flex';
+}
+function closeTrade(){document.getElementById('tmod').style.display='none';pendingTrade={id:null,result:null};imgData=null;}
+function previewImg(input){
+  if(!input.files||!input.files[0])return;
+  const r=new FileReader();
+  r.onload=function(e){imgData=e.target.result;const img=document.getElementById('tj-preview');img.src=imgData;img.style.display='block';};
+  r.readAsDataURL(input.files[0]);
+}
+function calcDuration(entry,exit){
+  if(!entry||!exit)return null;
+  const [eh,em]=entry.split(':').map(Number);
+  const [xh,xm]=exit.split(':').map(Number);
+  const diff=(xh*60+xm)-(eh*60+em);
+  if(diff<=0)return null;
+  if(diff<60)return diff+'m';
+  return Math.floor(diff/60)+'h '+(diff%60)+'m';
+}
+function confirmTrade(){
+  const{id,result}=pendingTrade;if(!id)return;
+  const a=state.accounts.find(x=>x.id===id);
+  const pnl=state.pnl[id];const lm=lims(a,pnl);
+  const ws=state.logs[id].filter(t=>t>0).length;const ls=state.logs[id].filter(t=>t<0).length;
+  if(ws>=lm.w||ls>=lm.l){closeTrade();return;}
+  const atr=state.atr[id]||'low';const{w,l}=tv(a,atr);const d=result==='win'?w:l;
+  state.pnl[id]+=d;state.logs[id].push(d);
+  const entryTime=document.getElementById('tj-entry').value;
+  const exitTime=document.getElementById('tj-exit').value;
+  const duration=calcDuration(entryTime,exitTime);
+  const now=new Date();
+  const entry={
+    id:Date.now(),
+    date:now.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'}),
+    time:now.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',hour12:true}),
+    entryTime:entryTime?fmtTime(entryTime):'',
+    exitTime:exitTime?fmtTime(exitTime):'',
+    duration:duration||'',
+    account:a.firm+' '+fmt(a.size),accountId:id,result,amount:d,
+    strategy:document.getElementById('tj-strat').value,
+    notes:document.getElementById('tj-notes').value,
+    screenshot:imgData||null,atr
+  };
+  state.journal.unshift(entry);
+  ss();closeTrade();render();
+}
+function fmtTime(t){
+  if(!t)return'';
+  const [h,m]=t.split(':').map(Number);
+  const ampm=h>=12?'PM':'AM';
+  const h12=h%12||12;
+  return h12+':'+String(m).padStart(2,'0')+' '+ampm;
+}
+
+function undo(id){
+  if(!state.logs[id].length)return;
+  const last=state.logs[id].pop();state.pnl[id]-=last;
+  // Remove last journal entry for this account today
+  const idx=state.journal.findIndex(j=>j.accountId===id&&j.date===new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'}));
+  if(idx>=0)state.journal.splice(idx,1);
+  ss();render();
+}
+function toggleATR(id){state.atr[id]=state.atr[id]==='low'?'high':'low';ss();render();}
+function toggleSusp(id){state.susp[id]=!state.susp[id];ss();render();}
+function resetDay(){if(!confirm('Reset all daily logs?'))return;state.pnl={t50:0,t150:0,s50:0};state.logs={t50:[],t150:[],s50:[]};state.susp={t50:false,t150:false,s50:false};state.atr={t50:'low',t150:'low',s50:'low'};state.last=new Date().toDateString();ss();render();}
+
+// Colors available for account cards
+const COLORS=['#00d4aa','#f59e0b','#6366f1','#ec4899','#f97316','#06b6d4','#a855f7','#84cc16'];
+function colorPicker(pickerId,selectedColor,onSelect){
+  const el=document.getElementById(pickerId);if(!el)return;
+  el.innerHTML=COLORS.map(c=>'<div onclick="'+onSelect+'(\''+c+'\')" style="width:28px;height:28px;border-radius:50%;background:'+c+';cursor:pointer;border:3px solid '+(c===selectedColor?'white':'transparent')+';transition:border .15s"></div>').join('');
+}
+let editColor='#00d4aa';
+let addColor='#00d4aa';
+function setEditColor(c){editColor=c;colorPicker('color-picker',editColor,'setEditColor');}
+function setAddColor(c){addColor=c;colorPicker('add-color-picker',addColor,'setAddColor');}
+
+// Edit
+let editId=null;
+function openEdit(id){
+  editId=id;
+  const a=state.accounts.find(x=>x.id===id);
+  editColor=a.color;
+  document.getElementById('emod-title').textContent='Update Account';
+  document.getElementById('ea-firm').value=a.firm;
+  document.getElementById('ea-size').value=a.size;
+  document.getElementById('eb').value=a.balance;
+  document.getElementById('ef').value=a.rules.floor;
+  document.getElementById('ed').value=a.rules.mdl;
+  document.getElementById('et').value=a.rules.pt;
+  document.getElementById('ea-ct').value=a.contracts;
+  document.getElementById('ea-tpl').value=a.tp.low;
+  document.getElementById('ea-sll').value=a.sl.low;
+  document.getElementById('ea-tph').value=a.tp.high;
+  document.getElementById('ea-slh').value=a.sl.high;
+  // Hide remove button for accounts that can't be removed if only 1 left
+  document.getElementById('emod-delete').style.display=state.accounts.length>1?'block':'none';
+  colorPicker('color-picker',editColor,'setEditColor');
+  document.getElementById('emod').style.display='flex';
+}
+function closeEdit(){document.getElementById('emod').style.display='none';editId=null;}
+function saveEdit(){
+  const a=state.accounts.find(x=>x.id===editId);
+  a.firm=document.getElementById('ea-firm').value||a.firm;
+  a.size=parseFloat(document.getElementById('ea-size').value)||a.size;
+  a.balance=parseFloat(document.getElementById('eb').value)||a.balance;
+  a.rules.floor=parseFloat(document.getElementById('ef').value)||a.rules.floor;
+  a.rules.mdl=parseFloat(document.getElementById('ed').value)||a.rules.mdl;
+  a.rules.pt=parseFloat(document.getElementById('et').value)||a.rules.pt;
+  a.rules.mtd=a.size-a.rules.floor;
+  a.contracts=parseInt(document.getElementById('ea-ct').value)||a.contracts;
+  a.tp.low=parseFloat(document.getElementById('ea-tpl').value)||a.tp.low;
+  a.sl.low=parseFloat(document.getElementById('ea-sll').value)||a.sl.low;
+  a.tp.high=parseFloat(document.getElementById('ea-tph').value)||a.tp.high;
+  a.sl.high=parseFloat(document.getElementById('ea-slh').value)||a.sl.high;
+  a.color=editColor;
+  closeEdit();ss();render();
+}
+function deleteAccount(){
+  if(state.accounts.length<=1){alert('Cannot remove the last account.');return;}
+  const a=state.accounts.find(x=>x.id===editId);
+  if(!confirm('Remove '+a.firm+' '+fmt(a.size)+'? This cannot be undone.'))return;
+  const removeId=editId;
+  closeEdit();
+  state.accounts=state.accounts.filter(x=>x.id!==removeId);
+  delete state.pnl[removeId];
+  delete state.logs[removeId];
+  delete state.susp[removeId];
+  delete state.atr[removeId];
+  ss();
+  try{render();}catch(e){window.location.reload();}
+}
+
+// Add account
+function openAdd(){
+  addColor='#00d4aa';
+  ['na-firm','na-size','na-bal','na-floor','na-mdl','na-pt','na-ct','na-tpl','na-sll','na-tph','na-slh'].forEach(id=>{document.getElementById(id).value='';});
+  colorPicker('add-color-picker',addColor,'setAddColor');
+  document.getElementById('amod').style.display='flex';
+}
+function closeAdd(){document.getElementById('amod').style.display='none';}
+function saveAdd(){
+  const firm=document.getElementById('na-firm').value.trim();
+  const size=parseFloat(document.getElementById('na-size').value);
+  const bal=parseFloat(document.getElementById('na-bal').value);
+  const floor=parseFloat(document.getElementById('na-floor').value);
+  const mdl=parseFloat(document.getElementById('na-mdl').value);
+  const pt=parseFloat(document.getElementById('na-pt').value);
+  const ct=parseInt(document.getElementById('na-ct').value)||1;
+  const tpl=parseFloat(document.getElementById('na-tpl').value)||37.5;
+  const sll=parseFloat(document.getElementById('na-sll').value)||25;
+  const tph=parseFloat(document.getElementById('na-tph').value)||75;
+  const slh=parseFloat(document.getElementById('na-slh').value)||50;
+  if(!firm||!size||!bal||!floor||!mdl||!pt){alert('Please fill in all required fields.');return;}
+  const id='acct_'+Date.now();
+  const newAcct={id,firm,size,balance:bal,color:addColor,contracts:ct,
+    rules:{mdl,floor,mtd:size-floor,pt},
+    tp:{low:tpl,high:tph},sl:{low:sll,high:slh}};
+  state.accounts.push(newAcct);
+  state.pnl[id]=0;state.logs[id]=[];state.susp[id]=false;state.atr[id]='low';
+  closeAdd();ss();render();
+}
+
+// Card
+function card(a,pri){
+  const pnl=state.pnl[a.id];const logs=state.logs[a.id];const susp=state.susp[a.id];
+  const atr=state.atr[a.id]||'low';const{w:tw,l:tl}=tv(a,atr);
+  const funded=isFunded(a);const r=rl(a);const st=strat(a,pnl);const lm=lims(a,pnl);
+  const ws=logs.filter(t=>t>0).length;const ls=logs.filter(t=>t<0).length;
+  const du=Math.max(0,-pnl);const done=ws>=lm.w||ls>=lm.l||du>=a.rules.mdl;
+  const bf=buf(a);const nd=a.rules.pt-a.balance;const pc=pnl>=0?'#00d4aa':'#ef4444';
+
+  let btns='';
+  if(funded){
+    btns='<div class="passed-banner">FUNDED - PO3 Unlocked</div>';
+    if(!susp&&!done){
+      btns+='<div class="atrbox"><div><div style="font-size:9px;color:var(--m);text-transform:uppercase;letter-spacing:1px">ATR Mode - '+a.contracts+' contracts</div>'
+      +'<div style="font-size:12px;font-weight:700;margin-top:2px">TP <span style="color:#10b981">'+fmt(tw)+'</span> - SL <span style="color:#ef4444">'+fmt(Math.abs(tl))+'</span></div>'
+      +'<div style="font-size:10px;color:var(--d)">'+a.tp[atr]+'pt TP - '+a.sl[atr]+'pt SL</div></div>'
+      +'<button onclick="toggleATR(\''+a.id+'\')" style="background:'+(atr==='high'?'rgba(245,158,11,.15)':'rgba(99,102,241,.15)')+';border:1px solid '+(atr==='high'?'rgba(245,158,11,.4)':'rgba(99,102,241,.4)')+';color:'+(atr==='high'?'#f59e0b':'#6366f1')+';border-radius:8px;padding:6px 12px;font-family:inherit;font-size:11px;font-weight:700;cursor:pointer">ATR '+(atr==='high'?'>=20':'<20')+'</button></div>'
+      +'<div class="tbtns"><button class="btn bw" onclick="openTrade(\''+a.id+'\',\'win\')">+ Win '+fmt(tw)+'</button><button class="btn bl" onclick="openTrade(\''+a.id+'\',\'loss\')">- Loss '+fmt(Math.abs(tl))+'</button></div>'
+      +(logs.length?'<button class="btn bu" onclick="undo(\''+a.id+'\')">Undo Last</button>':'');
+    }
+  } else if(susp){
+    btns='<div class="susp" onclick="toggleSusp(\''+a.id+'\')">Suspended - tap to resume</div>';
+  } else if(done){
+    btns='<div class="done">Trade limit reached - done for the day<br><span style="color:var(--m);font-size:10px;cursor:pointer" onclick="toggleSusp(\''+a.id+'\')">suspend manually</span></div>';
+  } else {
+    btns='<div class="atrbox"><div><div style="font-size:9px;color:var(--m);text-transform:uppercase;letter-spacing:1px">ATR Mode - '+a.contracts+' contract'+(a.contracts>1?'s':'')+'</div>'
+    +'<div style="font-size:12px;font-weight:700;margin-top:2px">TP <span style="color:#10b981">'+fmt(tw)+'</span> - SL <span style="color:#ef4444">'+fmt(Math.abs(tl))+'</span></div>'
+    +'<div style="font-size:10px;color:var(--d)">'+a.tp[atr]+'pt TP - '+a.sl[atr]+'pt SL</div></div>'
+    +'<button onclick="toggleATR(\''+a.id+'\')" style="background:'+(atr==='high'?'rgba(245,158,11,.15)':'rgba(99,102,241,.15)')+';border:1px solid '+(atr==='high'?'rgba(245,158,11,.4)':'rgba(99,102,241,.4)')+';color:'+(atr==='high'?'#f59e0b':'#6366f1')+';border-radius:8px;padding:6px 12px;font-family:inherit;font-size:11px;font-weight:700;cursor:pointer">ATR '+(atr==='high'?'>=20':'<20')+'</button></div>'
+    +'<div class="tbtns"><button class="btn bw" onclick="openTrade(\''+a.id+'\',\'win\')">+ Win '+fmt(tw)+'</button><button class="btn bl" onclick="openTrade(\''+a.id+'\',\'loss\')">- Loss '+fmt(Math.abs(tl))+'</button></div>'
+    +(logs.length?'<button class="btn bu" onclick="undo(\''+a.id+'\')">Undo Last</button>':'')
+    +'<div style="text-align:center;margin-top:-4px"><span style="color:var(--d);font-size:10px;cursor:pointer" onclick="toggleSusp(\''+a.id+'\')">suspend account</span></div>';
+  }
+
+  return '<div class="card" style="border-color:'+a.color+'30">'
+    +'<div class="ch"><div><div><span class="fn" style="color:'+a.color+'">'+a.firm+'</span><span class="fs">'+fmt(a.size)+'</span><span class="el" onclick="openEdit(\''+a.id+'\')">edit</span></div>'
+    +'<div class="bdgs">'+(funded?'<span class="bdg bfu">FUNDED</span>':'<span class="bdg be">EVAL</span>')+rb(r)+'<span class="bdg bn">#'+pri+'</span></div></div>'
+    +'<div><div class="bb">'+fmt(a.balance)+'</div><div class="ps" style="color:'+pc+'">'+fmts(pnl)+' today</div></div></div>'
+    +'<div class="mtrs">'
+    +meter(a.rules.mtd-bf,a.rules.mtd,a.color,'Drawdown Buffer',fmt(bf)+' left - floor '+fmt(a.rules.floor))
+    +meter(du,a.rules.mdl,a.color,'Daily Loss Used',fmt(du)+' / '+fmt(a.rules.mdl))
+    +meter(a.balance,a.rules.pt,'#00d4aa','Pass Target',nd>0?'need '+fmt(nd)+' to pass':'PASSED')
+    +'</div>'
+    +'<div class="sb"><div class="sh"><span class="sl">Suggested Strategy</span>'+srb(st.risk)+'</div>'
+    +'<div class="sn">'+st.name+'</div><div class="snot">'+st.notes+'</div><div class="sse">'+st.sess.join(' - ')+'</div></div>'
+    +'<div class="lims"><div class="lb"><div class="ll">Max Wins</div><div class="lv" style="color:#10b981">'+lm.w+'</div><div class="lsub">'+ws+' today</div></div>'
+    +'<div class="lb"><div class="ll">Max Losses</div><div class="lv" style="color:#ef4444">'+lm.l+'</div><div class="lsub">'+ls+' today</div></div>'
+    +'<div class="lb"><div class="ll">Status</div><div class="lv" style="font-size:12px;margin-top:4px;color:'+(done||susp?'#ef4444':'#10b981')+'">'+(susp?'SUSP':done?'DONE':'ACTIVE')+'</div></div></div>'
+    +btns+'</div>';
+}
+
+function stratPanel(){
+  const cols={jj:'#00d4aa',po3:'#f59e0b',orb:'#6366f1',crt:'#ec4899'};
+  let sel=window._selStrat||null;
+  const s=sel?ST.find(x=>x.id===sel):null;
+  const btns=ST.map(x=>'<button class="stb'+(sel===x.id?' active':'')+'" style="color:'+(sel===x.id?cols[x.id]:'inherit')+'" onclick="window._selStrat=window._selStrat===\''+x.id+'\'?null:\''+x.id+'\';render()">'
+    +'<div class="stn">'+x.name+'</div><div class="stm">'+srb(x.risk)+'<span style="font-size:10px;color:var(--m)">WR '+x.wr+'%</span><span style="font-size:10px;color:var(--m)">'+x.rr+'R</span></div></button>').join('');
+  const det=s?'<div class="sd"><div class="sdn">'+s.full+'</div><div class="sdno">'+s.notes+'</div><div class="sdse">'+s.sess.join(' | ')+'</div></div>':'';
+  return'<div class="panel"><div class="pt">Strategy Reference</div><div class="sg">'+btns+'</div>'+det+'</div>';
+}
+
+// Dashboard render
+function render(){
+  const srt=sorted();const tot=Object.values(state.pnl).reduce((a,b)=>a+b,0);
+  const pc=tot>=0?'#00d4aa':'#ef4444';
+  const td=new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+  const emptyState=srt.length===0
+    ?'<div style="text-align:center;padding:40px 20px;border:2px dashed var(--d);border-radius:14px;margin-bottom:14px">'
+    +'<div style="font-size:32px;margin-bottom:12px">📊</div>'
+    +'<div style="font-weight:700;font-size:15px;margin-bottom:6px">No accounts yet</div>'
+    +'<div style="font-size:11px;color:var(--m);margin-bottom:16px">Tap the button below to add your first trading account</div>'
+    +'<button onclick="openAdd()" style="padding:12px 24px;border-radius:10px;border:1px solid rgba(0,212,170,.4);background:rgba(0,212,170,.15);color:var(--teal);font-family:inherit;font-size:13px;font-weight:700;cursor:pointer">+ Add Your First Account</button>'
+    +'</div>':'';
+  document.getElementById('dashboard').innerHTML=
+    '<div class="hdr"><div><div class="ey">MNQ Quantitative Risk System</div><h1>Trading Command Center</h1><div style="font-size:10px;color:var(--m);margin-top:2px">'+td+'</div></div>'
+    +'<div class="hr"><div class="ey">Portfolio P&L</div><div class="tpnl" style="color:'+pc+'">'+fmts(tot)+'</div><button class="rbtn" onclick="resetDay()">Reset Day</button></div></div>'
+    +(srt.length>0?'<div class="pbar"><span style="font-size:10px;color:var(--m)">Trade Order ></span> '+srt.map((a,i)=>'<span style="color:var(--d);font-size:10px">#'+(i+1)+'</span><span style="color:'+a.color+';font-weight:700">'+a.firm+' '+a.size/1000+'K</span>'+(i<srt.length-1?'<span style="color:var(--d)"> > </span>':'')).join('')+'</div>':'')
+    +emptyState
+    +'<div class="cards">'+srt.map((a,i)=>card(a,i+1)).join('')+'</div>'
+    +(srt.length>0?'<div class="panels">'+stratPanel()+'</div>':'')
+    +'<button onclick="openAdd()" style="width:100%;padding:14px;border-radius:12px;border:2px dashed var(--d);background:none;color:var(--teal);font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;margin-top:14px;margin-bottom:14px">+ Add New Account</button>'
+    +'<div class="ftr">Balances save automatically - PO3 unlocks when funded - Tap edit to update balances</div>';
+}
+
+// Journal
+let jFilter='all';
+function deleteEntry(id){if(!confirm('Delete this journal entry?'))return;state.journal=state.journal.filter(j=>j.id!==id);ss();renderJournal();}
+function lightbox(src){document.getElementById('lbox-img').src=src;document.getElementById('lbox').style.display='flex';}
+function renderJournal(){
+  const filters=['all','JJ Simon FVT','15-Min ORB','Candle Range Theory','ICT PO3'];
+  const fbtns=filters.map(f=>'<button class="jfbtn'+(jFilter===f?' active':'')+'" onclick="jFilter=\''+f+'\';renderJournal()">'+f+'</button>').join('');
+  const entries=state.journal.filter(j=>jFilter==='all'||j.strategy===jFilter);
+  const wins=entries.filter(j=>j.result==='win').length;
+  const losses=entries.filter(j=>j.result==='loss').length;
+  const totalPnl=entries.reduce((s,j)=>s+j.amount,0);
+  const stats='<div style="display:flex;gap:12px;margin-bottom:14px;flex-wrap:wrap">'
+    +'<div style="background:var(--s);border:1px solid var(--s2);border-radius:10px;padding:10px 14px;flex:1;min-width:80px;text-align:center"><div style="font-size:10px;color:var(--m)">Trades</div><div style="font-size:18px;font-weight:700">'+(wins+losses)+'</div></div>'
+    +'<div style="background:var(--s);border:1px solid var(--s2);border-radius:10px;padding:10px 14px;flex:1;min-width:80px;text-align:center"><div style="font-size:10px;color:var(--m)">Win Rate</div><div style="font-size:18px;font-weight:700;color:#10b981">'+(wins+losses>0?Math.round(wins/(wins+losses)*100):0)+'%</div></div>'
+    +'<div style="background:var(--s);border:1px solid var(--s2);border-radius:10px;padding:10px 14px;flex:1;min-width:80px;text-align:center"><div style="font-size:10px;color:var(--m)">P&L</div><div style="font-size:18px;font-weight:700;color:'+(totalPnl>=0?'#10b981':'#ef4444')+'">'+fmts(totalPnl)+'</div></div>'
+    +'</div>';
+  const list=entries.length===0?'<div class="jempty">No trades logged yet.<br>Trades appear here after you log them on the dashboard.</div>'
+    :entries.map(j=>{
+      const ac=j.result==='win'?'#10b981':'#ef4444';
+      const timeRow=(j.entryTime||j.exitTime||j.duration)?
+        '<div style="font-size:10px;color:var(--m);margin-bottom:6px;display:flex;gap:12px;flex-wrap:wrap">'
+        +(j.entryTime?'<span>Entry: <span style="color:var(--t)">'+j.entryTime+'</span></span>':'')
+        +(j.exitTime?'<span>Exit: <span style="color:var(--t)">'+j.exitTime+'</span></span>':'')
+        +(j.duration?'<span>Duration: <span style="color:var(--amb)">'+j.duration+'</span></span>':'')
+        +'</div>':'';
+      return'<div class="jentry">'
+        +'<div class="jeh"><div><div style="font-weight:700;font-size:13px">'+j.account+'</div>'
+        +'<div class="jedate">'+j.date+(j.time?' — '+j.time:'')+'</div></div>'
+        +'<div class="jepnl" style="color:'+ac+'">'+fmts(j.amount)+'</div></div>'
+        +'<div class="jemeta"><span class="bdg '+(j.result==='win'?'bfu':'bc')+'">'+(j.result==='win'?'WIN':'LOSS')+'</span>'
+        +'<span class="bdg bn">'+j.strategy+'</span>'
+        +'<span class="bdg bn">ATR '+(j.atr==='high'?'>=20':'<20')+'</span></div>'
+        +timeRow
+        +(j.notes?'<div class="jenotes">'+j.notes+'</div>':'')
+        +(j.screenshot?'<img class="jescreenshot" src="'+j.screenshot+'" onclick="lightbox(\''+j.screenshot+'\')" alt="Trade screenshot">':'')
+        +'<button class="jdelete" onclick="deleteEntry('+j.id+')">delete entry</button>'
+        +'</div>';
+    }).join('');
+  document.getElementById('journal').innerHTML='<div class="ey" style="margin-bottom:10px">Trade Journal</div>'+stats+'<div class="jfilters">'+fbtns+'</div>'+list;
+}
+
+// Rules
+function renderRules(){
+  document.getElementById('rules').innerHTML='<div class="ey" style="margin-bottom:12px">Decision Rules</div>'
+    +'<div class="panel"><div class="rl">'+RU.map(([t,r])=>'<div class="rr"><div class="rt">'+t+'</div><div class="rtx">'+r+'</div></div>').join('')+'</div></div>'
+    +'<div style="margin-top:12px" class="panel"><div class="pt">Session Windows</div>'
+    +'<div class="rl">'
+    +'<div class="rr"><div class="rt">8:30-8:45 AM</div><div class="rtx">ORB only. One trade max.</div></div>'
+    +'<div class="rr"><div class="rt">8:30-10:00 AM</div><div class="rtx">JJ Simon FVT morning window.</div></div>'
+    +'<div class="rr"><div class="rt">By 11:00 AM</div><div class="rtx">ATR confirmed. Set toggle before afternoon.</div></div>'
+    +'<div class="rr"><div class="rt">1:00-2:00 PM</div><div class="rtx">JJ Simon FVT afternoon window.</div></div>'
+    +'<div class="rr"><div class="rt">Any time</div><div class="rtx">CRT available as fallback on down days.</div></div>'
+    +'</div></div>';
+}
+
+render();
+</script></body></html>
